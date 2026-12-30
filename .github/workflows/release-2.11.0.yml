@@ -7,7 +7,8 @@ permissions:
   contents: write
 jobs:
   release:
-    if: github.event.before == '3b2cd2aa17dee948d05e598c616721fa59bdc374' && github.event.head_commit.message == 'ci: publish v2.11.0'
+    if: >-
+      github.event.before == 'b161a9e4efe654ecd27e6d494a92f7515426e993' && github.event.head_commit.message == 'ci: publish v2.11.0'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

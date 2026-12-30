@@ -1,6 +1,6 @@
 {
-  "version": "2.10.0",
-  "notes": "新增独立自动更新器：双击 更新.bat 自动下载、替换、重启，不再手动覆盖；同时修复更新后版本号不刷新的问题",
+  "version": "2.11.0",
+  "notes": "新增 Windows 图形启动器「学习中心.exe」，复用已有服务并提示端口冲突。旧用户请用「更新.bat」或解压代码更新包获取 EXE，应用内增量更新不含启动器。",
   "url": "https://github.com/Reese-X08/learning-hub/releases/latest/download/learning-hub-updater.zip",
   "codeUrl": "https://github.com/Reese-X08/learning-hub/releases/latest/download/learning-hub-code.zip"
 }

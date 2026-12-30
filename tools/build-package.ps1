@@ -19,6 +19,7 @@ Set-Location $root
 $pkg = Get-Content 'package.json' -Raw -Encoding UTF8 | ConvertFrom-Json
 if (-not $Version) { $Version = $pkg.version }
 Write-Host "构建版本 $Version"
+& (Join-Path $PSScriptRoot 'build-launcher.ps1') -Version $Version
 
 $distRoot = Join-Path $root 'dist'
 $app = Join-Path $distRoot '学习中心'
@@ -30,7 +31,7 @@ New-Item -ItemType Directory -Force -Path $app | Out-Null
 Copy-Item 'public' $app -Recurse
 Copy-Item 'extension' $app -Recurse
 Copy-Item 'lib' $app -Recurse
-Copy-Item 'server.js', 'package.json', 'version.json', '启动.bat', 'LICENSE' $app -Force
+Copy-Item 'server.js', 'package.json', 'version.json', '学习中心.exe', '启动.bat', 'LICENSE' $app -Force
 Copy-Item 'templates\使用说明.txt', 'templates\更新说明.txt' $app -Force
 Copy-Item 'updater.ps1', '更新.bat', '更新器说明.txt' $app -Force
 
@@ -73,11 +74,11 @@ Copy-Item $NodeExe (Join-Path $nodeOut 'node.exe') -Force
 $zip = Join-Path $root '学习中心-便携版.zip'
 if (Test-Path $zip) { Remove-Item $zip -Force }
 
-if (Get-Command tar -ErrorAction SilentlyContinue) {
-  tar -a -cf $zip -C $distRoot '学习中心'
-} else {
-  Compress-Archive -Path $app -DestinationPath $zip -CompressionLevel Optimal
-}
+# Windows CI 的 tar.exe 可能把中文路径转换为问号，直接用 .NET 写入 UTF-8 ZIP。
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+[System.IO.Compression.ZipFile]::CreateFromDirectory(
+  $app, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $true, [Text.Encoding]::UTF8
+)
 
 $size = [math]::Round((Get-Item $zip).Length / 1MB, 1)
 Write-Host "完成：$zip（$size MB）"

@@ -5,6 +5,7 @@ node_modules/
 tests/.tmp/
 
 # 构建产物
+/学习中心.exe
 dist/
 *.zip
 node/

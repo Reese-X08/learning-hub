@@ -92,12 +92,13 @@
 ### 方式一：下载便携版（推荐）
 
 1. 到 **[Releases](../../releases/latest)** 下载 `learning-hub-portable.zip`（约 31MB）
-2. 解压到任意位置，双击 **`启动.bat`**
-3. 自动打开一个没有地址栏的窗口
+2. 将整个文件夹解压到可写目录，双击 **`学习中心.exe`**。请将它与 `server.js`、`public/`、`node/` 放在一起。
+3. 启动器会在后台启动或复用服务，优先使用 Edge 或 Chrome 的独立窗口，也可用默认浏览器打开。
 
-> Windows 可能提示「已保护你的电脑」：右键 zip → 属性 → 勾选「解除锁定」，
-> 或运行时点「更多信息 → 仍要运行」。这是未签名程序的通用提示，不代表有风险。
->
+需要桌面入口时，按住 **Alt** 把 `学习中心.exe` 拖到桌面创建快捷方式。旧的 `.bat` 快捷方式仍会先经过 Windows 对脚本的检查。
+
+> 启动器在本地编译，带应用图标和版本信息，尚未做发行者数字签名。下载版可能收到 Windows 安全提示，请先核实来源。
+
 > GitHub 会过滤附件名里的中文，发布时 CI 会把它们改成 `learning-hub-portable.zip` /
 > `learning-hub-code.zip` / `learning-hub-updater.zip`；本地构建产物仍然是
 > `学习中心-便携版.zip` / `学习中心-代码更新包.zip` / `学习中心-自动更新器.zip`。
@@ -105,7 +106,7 @@
 > **已经装过旧版？** 不用重下 31MB，也不用手动覆盖：到 Releases 下载
 > `learning-hub-updater.zip`（约 20KB），解压后双击 `更新.bat`，按提示选择
 > 「学习中心」文件夹即可。它会自动下载代码包、替换并重启。
-> 装好 2.10.0 后，后续版本可以直接在应用里点「立即更新」。
+> **升级到 2.11.0** 时，建议先运行「更新.bat」获取新启动器。应用内增量更新不含 EXE。若已在应用内更新，可将代码更新包中的「学习中心.exe」复制到 server.js 旁边。
 
 ### 方式二：从源码运行
 
@@ -163,6 +164,8 @@ node server.js
 ## 目录结构
 
 ```
+├── windows/Launcher.cs     # Windows 图形启动器源码
+├── tools/build-launcher.ps1 # 用 .NET Framework 编译学习中心.exe
 ├── server.js               # HTTP 服务：静态文件 + 登录 + 课程/任务 API + SSE
 ├── lib/store.js            # 数据层：校验、读写、原子写盘
 ├── lib/updates.js          # 更新检查：多线路轮询、版本比较、SSE 推送
@@ -189,6 +192,8 @@ node server.js
 node server.js        # 本地起服务
 npm test              # 更新 / 自更新 / 清单 / 代码学习与配置记忆
 npm run manifest      # 重新生成 update-manifest.json
+npm run build:launcher # 在 Windows 编译学习中心.exe
+npm run test:launcher  # 编译并在临时目录测试启动器
 npm run build         # 打便携包（首次会自动下载 Node 运行时）
 npm run build:updater # 打独立自动更新器（约 20KB）
 ```
@@ -196,7 +201,7 @@ npm run build:updater # 打独立自动更新器（约 20KB）
 发版：改 `package.json` 和 `version.json` 里的版本 / 说明，提交后
 
 ```bash
-git tag v2.10.0
+git tag v2.11.0
 git push --tags
 ```
 
@@ -206,7 +211,7 @@ GitHub Actions 会自动打包并发布 Release（见 `.github/workflows/release
 
 - 平台上作业的页面结构一变，自动提取就可能失效——所以**保留了人工确认那一步**
 - 只读当前标签页；iframe 内嵌的跨域内容读不到
-- 便携版是 `.bat` + 未签名的 `node.exe`，Windows 会提示一次；没有购买代码签名证书
+- Windows 启动器需要 .NET Framework 4.x。便携包和代码更新包包含 EXE，应用内增量更新不替换启动器。
 - 更新检查要能访问 GitHub / jsDelivr；都连不上时界面会显示「暂时连不上更新服务」，不影响正常使用，恢复网络后会自动重试
 - **代码学习配置记忆含 API Key**：本机 localStorage 和 `data/code-lab-profiles.json` 都是明文，注意不要把 data 文件夹发给别人
 - **代码学习台的 AI 功能需要你自己准备 API Key**；国内 DeepSeek / 智谱 / 通义 / Kimi / 硅基流动和 OpenRouter 已实测支持浏览器直连，其它平台可能需要 CORS 代理

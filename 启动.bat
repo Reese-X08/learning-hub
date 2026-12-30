@@ -2,6 +2,13 @@
 setlocal
 title Learning Hub
 cd /d "%~dp0"
+chcp 65001 >nul
+
+rem Prefer the Windows launcher. Keep the old route for source checkouts without a build.
+if exist "%~dp0学习中心.exe" (
+  start "" "%~dp0学习中心.exe"
+  exit /b 0
+)
 
 set "PORT=4173"
 rem HOST=127.0.0.1 means this machine only. Use 0.0.0.0 to allow phones on the same WiFi.

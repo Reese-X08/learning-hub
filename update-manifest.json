@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "version": "2.10.0",
+  "version": "2.11.0",
   "files": [
     {
       "path": "lib/self-update.js",
@@ -19,8 +19,8 @@
     },
     {
       "path": "package.json",
-      "size": 1068,
-      "sha256": "d27cd096ddf3bba3b48f81d71e1bb4cdeb4cb1189dad47feb156935854aac601"
+      "size": 1239,
+      "sha256": "cf5341d8d02bcace263dee9a819b78137f9095f64539f02679dbeba31797828b"
     },
     {
       "path": "public/app.js",
@@ -64,8 +64,8 @@
     },
     {
       "path": "public/index.html",
-      "size": 13582,
-      "sha256": "47e646d780c3a7e8a47efa9698a63c8bfc9a08ecf0133ddfb25fa382108d68b7"
+      "size": 13588,
+      "sha256": "b6125292c7b7126faf5dcb7c2feea97291180f1969d5b14dff46ebaa151a174b"
     },
     {
       "path": "public/manifest.webmanifest",
@@ -80,7 +80,7 @@
     {
       "path": "public/sw.js",
       "size": 2075,
-      "sha256": "fef2599ae5bfd2158aa788584947cbbd6b8fe8cbe039b2a9dd355039239f2341"
+      "sha256": "c8603058eb5318f76cd62ecc8cea36aa5cb91f1841c29afe28defd6d01b7430f"
     },
     {
       "path": "server.js",
@@ -94,8 +94,8 @@
     },
     {
       "path": "version.json",
-      "size": 400,
-      "sha256": "f7f7ec9198f853e226ae7e5e56d688971b66c45495e1e9f8d8eafb5efd897d17"
+      "size": 454,
+      "sha256": "6cb0b9a3ea07529c58bede9d687caf6421c8fa1e0cf8b52396fe9af8441fc63c"
     }
   ]
 }

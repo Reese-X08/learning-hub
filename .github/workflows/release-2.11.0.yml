@@ -1,0 +1,56 @@
+name: 发布学习中心 v2.11.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-2.11.0.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.event.before == '3b2cd2aa17dee948d05e598c616721fa59bdc374' && github.event.head_commit.message == 'ci: publish v2.11.0'
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3b2cd2aa17dee948d05e598c616721fa59bdc374
+          persist-credentials: false
+      - name: 生成并验证 Windows 发布包
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((Get-Content package.json -Raw | ConvertFrom-Json).version -ne '2.11.0') { throw '版本不匹配' }
+          node tools/build-update-manifest.js --check
+          if ($LASTEXITCODE) { throw '清单校验失败' }
+          ./tools/build-package.ps1
+          ./tools/build-update-package.ps1
+          ./tools/build-updater-package.ps1
+          node --test tests/updates.test.js tests/self-update.test.js tests/manifest.test.js tests/code-lab.test.js tests/code-lab-profiles.test.js tests/windows-launcher.test.js
+          if ($LASTEXITCODE) { throw '测试未通过' }
+          Copy-Item '学习中心-便携版.zip' 'learning-hub-portable.zip'
+          Copy-Item '学习中心-代码更新包.zip' 'learning-hub-code.zip'
+          Copy-Item '学习中心-自动更新器.zip' 'learning-hub-updater.zip'
+          foreach ($file in @('learning-hub-portable.zip','learning-hub-code.zip','learning-hub-updater.zip')) {
+            $zip = [IO.Compression.ZipFile]::OpenRead((Resolve-Path $file).Path)
+            try {
+              $names = $zip.Entries.FullName -replace '\\','/'
+              if ($names -match '(^|/)(db\.json|auth\.json|local\.bat|code-lab-profiles\.json)$') { throw '检测到本机文件' }
+              if ($file -ne 'learning-hub-updater.zip' -and !($names -match '(^|/)学习中心\.exe$')) { throw '缺少启动器' }
+            } finally { $zip.Dispose() }
+          }
+      - name: 发布三个附件
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = @'
+          ## Windows 图形启动器
+          - 完整解压学习中心后，双击 **学习中心.exe**，不再显示命令行窗口。重复打开会复用服务，发现其他程序占用端口时会提示冲突。
+          - 按住 Alt 把 EXE 拖到桌面即可创建新快捷方式。请将 EXE 保留在 server.js 旁边。
+          - 修复 Windows 打包工具处理中文文件名时可能导致发布失败的问题。
+
+          ## 下载与升级
+          - **首次使用** 请下载 learning-hub-portable.zip，内含 Node.js。
+          - **老用户** 请使用更新.bat，或下载 learning-hub-updater.zip 解压运行。应用内增量更新不包含 EXE，若已升级至 2.11.0，请从 learning-hub-code.zip 中将学习中心.exe 复制到程序目录。
+          - 程序尚未进行发行者数字签名，Windows 可能提示核实来源。
+          '@
+          gh release create v2.11.0 learning-hub-portable.zip learning-hub-code.zip learning-hub-updater.zip --target 3b2cd2aa17dee948d05e598c616721fa59bdc374 --title "学习中心 v2.11.0 · Windows 图形启动器" --notes $notes --latest
